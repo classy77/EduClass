@@ -45,46 +45,47 @@ EduClass is a full-featured Learning Management System (LMS) that enables teache
 
 ## 📁 Project Structure
 EduClass/
-├── announcements/          # Announcements module
+├── announcements/      # Announcements module
 │   ├── create.php
 │   ├── list.php
 │   ├── student_list.php
 │   └── assets/
-├── assignments/            # Assignment management
+├── assignments/        # Assignment management
 │   ├── create.php
 │   ├── submit.php
 │   ├── submissions.php
 │   └── grade.php
-├── auth/                   # Authentication
+├── auth/               # Authentication
 │   ├── login_process.php
 │   ├── register_process.php
 │   ├── google-login.php
 │   └── logout_process.php
-├── classes/                # Class management
+├── classes/            # Class management
 │   ├── create.php
 │   ├── join.php
 │   ├── list.php
 │   └── view.php
-├── config/                 # Configuration files
+├── config/             # Configuration files
 │   └── database.php
-├── dashboard/              # User dashboards
+├── dashboard/          # User dashboards
 │   ├── teacher.php
 │   └── student.php
-├── materials/              # Study materials module
+├── materials/          # Study materials module
 │   ├── upload.php
 │   ├── list.php
 │   ├── student_list.php
 │   └── download.php
-├── uploads/                # File storage
+├── uploads/            # File storage
 │   ├── materials/
 │   └── assignments/
-├── css/                    # Stylesheets
-├── js/                     # JavaScript files
-├── vendor/                 # Composer dependencies
-├── index.php               # Landing page
-├── login.php               # Login page
-├── register.php            # Registration page
-└── composer.json           # Composer dependencies
+├── css/                # Stylesheets
+├── js/                 # JavaScript files
+├── vendor/             # Composer dependencies
+├── index.php           # Landing page
+├── login.php           # Login page
+├── register.php        # Registration page
+└── composer.json       # Composer dependencies
+
 ## 🚀 Installation & Setup
 
 ### Prerequisites
@@ -215,7 +216,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 👥 Authors
 
-- **Your Name** - *Initial work* - [classy77](https://github.com/classy77)
+- Smit Panchal - *Initial work* - [classy77](https://github.com/classy77)
 
 ## 🙏 Acknowledgments
 
