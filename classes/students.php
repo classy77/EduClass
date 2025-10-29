@@ -131,7 +131,7 @@ $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </div>
 
         <div class="mt-6">
-            <a href="list.php" class="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600">
+            <a href=" ../dashboard/teacher.php" class="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600">
                 ← Back to My Classes
             </a>
         </div>

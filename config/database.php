@@ -7,7 +7,7 @@ $pass = '';
 
 try {
     $pdo = new PDO(
-        "mysql:host=$host;port=3307;dbname=$db;charset=utf8",
+        "mysql:host=$host;port=3306;dbname=$db;charset=utf8",
         $user,
         $pass,
         [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]

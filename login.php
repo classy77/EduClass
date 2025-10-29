@@ -1,62 +1,340 @@
+<?php
+session_start();
+
+// Regenerate session ID for security
+if (!isset($_SESSION['csrf_token'])) {
+    session_regenerate_id(true);
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
+// Security headers
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header('X-XSS-Protection: 1; mode=block');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+
+$error_message = '';
+if (isset($_GET['error'])) {
+    switch ($_GET['error']) {
+        case 'invalid':
+            $error_message = 'Invalid email or password. Please check your credentials and try again.';
+            break;
+        case 'required':
+            $error_message = 'Please fill in all required fields.';
+            break;
+        case 'csrf':
+            $error_message = 'Security token mismatch. Please try again.';
+            break;
+        default:
+            $error_message = 'An error occurred. Please try again.';
+    }
+}
+?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="h-full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - EduClass</title>
+    <title>Sign In - EduClass</title>
+    <meta name="description" content="Sign in to your EduClass account to access your courses and materials.">
+    
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef6ff',
+                            500: '#2f74ff',
+                            600: '#1f5aea',
+                            700: '#1a49bf'
+                        }
+                    }
+                }
+            },
+            darkMode: 'class'
+        }
+    </script>
+    
+    <!-- Preload critical fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Security meta tags -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://fonts.googleapis.com https://fonts.gstatic.com;">
 </head>
-<body class="bg-gray-50">
-    <div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-md w-full space-y-8">
-            <div>
-                <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
-                    Sign in to your account
-                </h2>
-                <p class="mt-2 text-center text-sm text-gray-600">
-                    or
-                    <a href="register.php" class="font-medium text-blue-600 hover:text-blue-500">
-                        create a new account
-                    </a>
-                </p>
+<body class="h-full bg-gradient-to-br from-blue-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    
+    <!-- Skip link for accessibility -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-brand-600 focus:px-3 focus:py-2 focus:text-sm focus:text-white focus:outline-none focus:ring-2 focus:ring-white/50">
+        Skip to main content
+    </a>
+
+    <div class="flex min-h-full flex-col justify-center py-12 sm:px-6 lg:px-8">
+        <div class="sm:mx-auto sm:w-full sm:max-w-md">
+            <!-- Logo/Brand -->
+            <div class="flex justify-center">
+                <a href="index.php" class="flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 rounded-lg p-2" aria-label="Go to EduClass homepage">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-brand-600 dark:text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    <span class="text-2xl font-bold text-gray-900 dark:text-white">EduClass</span>
+                </a>
             </div>
-            <?php
-            if (isset($_GET['error'])) {
-                echo '<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4 text-center">
-                        Invalid email or password. Please try again.
-                      </div>';
-            }
-            ?>
-            <form class="mt-8 space-y-6" action="auth/login_process.php" method="POST">
-                <input type="hidden" name="remember" value="true">
-                <div class="rounded-md shadow-sm -space-y-px">
-                    <div>
-                        <label for="email-address" class="sr-only">Email address</label>
-                        <input id="email-address" name="email" type="email" autocomplete="email" required
-                               class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300
-                               placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-blue-500
-                               focus:border-blue-500 focus:z-10 sm:text-sm"
-                               placeholder="Email address">
-                    </div>
-                    <div>
-                        <label for="password" class="sr-only">Password</label>
-                        <input id="password" name="password" type="password" autocomplete="current-password" required
-                               class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300
-                               placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-blue-500
-                               focus:border-blue-500 focus:z-10 sm:text-sm"
-                               placeholder="Password">
+            
+            <h1 class="mt-6 text-center text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+                Sign in to your account
+            </h1>
+            <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-300">
+                Don't have an account?
+                <a href="register.php" class="font-semibold text-brand-600 hover:text-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 rounded dark:text-brand-400 dark:hover:text-brand-300">
+                    Create one now
+                </a>
+            </p>
+        </div>
+
+        <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+            <div class="bg-white px-6 py-12 shadow-xl ring-1 ring-gray-900/5 sm:rounded-lg dark:bg-gray-800 dark:ring-white/10">
+                
+                <!-- Error Message -->
+                <?php if ($error_message): ?>
+                <div role="alert" class="mb-6 rounded-md bg-red-50 border border-red-200 p-4 dark:bg-red-900/20 dark:border-red-800/50">
+                    <div class="flex">
+                        <svg class="h-5 w-5 text-red-400 dark:text-red-300 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
+                        </svg>
+                        <div class="ml-3">
+                            <p class="text-sm font-medium text-red-800 dark:text-red-200">
+                                <?php echo htmlspecialchars($error_message, ENT_QUOTES, 'UTF-8'); ?>
+                            </p>
+                        </div>
                     </div>
                 </div>
-                <div>
-                    <button type="submit"
-                        class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium
-                        rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2
-                        focus:ring-blue-500">
-                        Sign In
-                    </button>
-                </div>
-            </form>
+                <?php endif; ?>
+
+                <!-- Login Form -->
+                <form id="main-content" class="space-y-6" action="auth/login_process.php" method="POST" novalidate>
+                    <!-- CSRF Token -->
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+                    
+                    <!-- Email Field -->
+                    <div>
+                        <label for="email" class="block text-sm font-medium leading-6 text-gray-900 dark:text-gray-100">
+                            Email address *
+                        </label>
+                        <div class="mt-2">
+                            <input id="email" 
+                                   name="email" 
+                                   type="email" 
+                                   autocomplete="username email"
+                                   spellcheck="false"
+                                   required
+                                   aria-describedby="email-error"
+                                   class="block w-full rounded-md border-0 px-3 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-600 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 disabled:ring-gray-200 sm:text-sm sm:leading-6 dark:bg-gray-700 dark:text-gray-100 dark:ring-gray-600 dark:placeholder:text-gray-400 dark:focus:ring-brand-400"
+                                   placeholder="Enter your email address"
+                                   value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email'], ENT_QUOTES, 'UTF-8') : ''; ?>">
+                        </div>
+                        <div id="email-error" class="mt-1 text-sm text-red-600 dark:text-red-400" aria-live="polite"></div>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <label for="password" class="block text-sm font-medium leading-6 text-gray-900 dark:text-gray-100">
+                                Password *
+                            </label>
+                            <div class="text-sm">
+                                <a href="forgot-password.php" class="font-semibold text-brand-600 hover:text-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 rounded dark:text-brand-400 dark:hover:text-brand-300">
+                                    Forgot password?
+                                </a>
+                            </div>
+                        </div>
+                        <div class="mt-2 relative">
+                            <input id="password" 
+                                   name="password" 
+                                   type="password" 
+                                   autocomplete="current-password"
+                                   required
+                                   minlength="8"
+                                   aria-describedby="password-error"
+                                   class="block w-full rounded-md border-0 px-3 py-2 pr-12 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-brand-600 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 disabled:ring-gray-200 sm:text-sm sm:leading-6 dark:bg-gray-700 dark:text-gray-100 dark:ring-gray-600 dark:placeholder:text-gray-400 dark:focus:ring-brand-400"
+                                   placeholder="Enter your password">
+                            
+                            <!-- Show/Hide Password Toggle -->
+                            <button type="button" 
+                                    id="toggle-password"
+                                    class="absolute inset-y-0 right-0 flex items-center pr-3 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 rounded"
+                                    aria-label="Show password">
+                                <svg id="eye-open" class="h-5 w-5 text-gray-400 hover:text-gray-600 dark:text-gray-300 dark:hover:text-gray-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                <svg id="eye-closed" class="hidden h-5 w-5 text-gray-400 hover:text-gray-600 dark:text-gray-300 dark:hover:text-gray-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="password-error" class="mt-1 text-sm text-red-600 dark:text-red-400" aria-live="polite"></div>
+                    </div>
+
+                    <!-- Remember Me -->
+                    <div class="flex items-center">
+                        <input id="remember-me" 
+                               name="remember" 
+                               type="checkbox" 
+                               class="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-600 dark:border-gray-600 dark:bg-gray-700 dark:focus:ring-brand-400">
+                        <label for="remember-me" class="ml-3 block text-sm leading-6 text-gray-900 dark:text-gray-100">
+                            Keep me signed in for 30 days
+                        </label>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div>
+                        <button type="submit" 
+                                id="submit-button"
+                                class="flex w-full justify-center rounded-md bg-brand-600 px-3 py-2 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-brand-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500 dark:disabled:bg-gray-600 transition-colors duration-200">
+                            <span id="button-text">Sign in</span>
+                            <svg id="loading-spinner" class="hidden animate-spin ml-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="relative my-6">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
+                        </div>
+                        <div class="relative flex justify-center text-sm">
+                            <span class="bg-white px-2 text-gray-500 dark:bg-gray-800 dark:text-gray-400">Or continue with</span>
+                        </div>
+                    </div>
+
+                    <!-- Google OAuth Button -->
+                    <div>
+                        <a href="auth/google_oauth.php" 
+                           class="flex w-full items-center justify-center gap-3 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 transition-colors duration-200 dark:bg-gray-700 dark:text-gray-100 dark:ring-gray-600 dark:hover:bg-gray-600">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                            </svg>
+                            <span>Sign in with Google</span>
+                        </a>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
+
+    <script>
+        // Form validation and UX enhancements
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('form');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const togglePassword = document.getElementById('toggle-password');
+            const eyeOpen = document.getElementById('eye-open');
+            const eyeClosed = document.getElementById('eye-closed');
+            const submitButton = document.getElementById('submit-button');
+            const buttonText = document.getElementById('button-text');
+            const loadingSpinner = document.getElementById('loading-spinner');
+
+            // Password visibility toggle
+            togglePassword?.addEventListener('click', function() {
+                const isPassword = passwordInput.type === 'password';
+                passwordInput.type = isPassword ? 'text' : 'password';
+                eyeOpen.classList.toggle('hidden', isPassword);
+                eyeClosed.classList.toggle('hidden', !isPassword);
+                this.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+            });
+
+            // Real-time validation
+            function validateEmail(email) {
+                const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return re.test(email);
+            }
+
+            function showError(inputElement, message) {
+                const errorElement = document.getElementById(inputElement.id + '-error');
+                errorElement.textContent = message;
+                inputElement.setAttribute('aria-invalid', 'true');
+                inputElement.classList.add('ring-red-500', 'focus:ring-red-500');
+                inputElement.classList.remove('ring-gray-300', 'focus:ring-brand-600');
+            }
+
+            function clearError(inputElement) {
+                const errorElement = document.getElementById(inputElement.id + '-error');
+                errorElement.textContent = '';
+                inputElement.setAttribute('aria-invalid', 'false');
+                inputElement.classList.remove('ring-red-500', 'focus:ring-red-500');
+                inputElement.classList.add('ring-gray-300', 'focus:ring-brand-600');
+            }
+
+            // Email validation
+            emailInput?.addEventListener('blur', function() {
+                if (this.value && !validateEmail(this.value)) {
+                    showError(this, 'Please enter a valid email address.');
+                } else {
+                    clearError(this);
+                }
+            });
+
+            // Password validation
+            passwordInput?.addEventListener('blur', function() {
+                if (this.value && this.value.length < 8) {
+                    showError(this, 'Password must be at least 8 characters long.');
+                } else {
+                    clearError(this);
+                }
+            });
+
+            // Form submission with loading state
+            form?.addEventListener('submit', function(e) {
+                let isValid = true;
+
+                // Validate email
+                if (!emailInput.value) {
+                    showError(emailInput, 'Email address is required.');
+                    isValid = false;
+                } else if (!validateEmail(emailInput.value)) {
+                    showError(emailInput, 'Please enter a valid email address.');
+                    isValid = false;
+                }
+
+                // Validate password
+                if (!passwordInput.value) {
+                    showError(passwordInput, 'Password is required.');
+                    isValid = false;
+                } else if (passwordInput.value.length < 8) {
+                    showError(passwordInput, 'Password must be at least 8 characters long.');
+                    isValid = false;
+                }
+
+                if (!isValid) {
+                    e.preventDefault();
+                    return;
+                }
+
+                // Show loading state
+                submitButton.disabled = true;
+                buttonText.textContent = 'Signing in...';
+                loadingSpinner.classList.remove('hidden');
+            });
+
+            // Clear errors on input
+            [emailInput, passwordInput].forEach(input => {
+                input?.addEventListener('input', function() {
+                    if (this.getAttribute('aria-invalid') === 'true') {
+                        clearError(this);
+                    }
+                });
+            });
+        });
+    </script>
 </body>
 </html>
