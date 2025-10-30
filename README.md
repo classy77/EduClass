@@ -227,7 +227,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 📧 Contact
 
 For questions or suggestions, please open an issue or contact:
-- Email: your.email@example.com
+- Email: classy.span@gamil.com
 - GitHub: [@classy77](https://github.com/classy77)
 
 ## 🔮 Future Enhancements
