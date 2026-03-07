@@ -185,13 +185,13 @@ chmod 755 uploads/materials uploads/assignments
 ## 📸 Screenshots
 
 ### Teacher Dashboard
-![Teacher Dashboard](https://drive.google.com/file/d/1r8Q7ebhvVPrirzeCIHXi8K68awPoOX5i/view?usp=drivesdk)
+[Teacher Dashboard](https://drive.google.com/file/d/1r8Q7ebhvVPrirzeCIHXi8K68awPoOX5i/view?usp=drivesdk)
 
 ### Student Dashboard
-![Student Dashboard](https://drive.google.com/file/d/1cRtfrPVCTGSju_gi7vzZ68jwX8b7VxK1/view?usp=drivesdk)
+[Student Dashboard](https://drive.google.com/file/d/1cRtfrPVCTGSju_gi7vzZ68jwX8b7VxK1/view?usp=drivesdk)
 
 ### Materials Upload
-![Materials Upload](https://drive.google.com/file/d/1XdSeCV_MeKBq4cKTQutmVzJ8iwEU1D5P/view?usp=drivesdk)
+[Materials Upload](https://drive.google.com/file/d/1XdSeCV_MeKBq4cKTQutmVzJ8iwEU1D5P/view?usp=drivesdk)
 
 ## 🎯 Use Cases
 
