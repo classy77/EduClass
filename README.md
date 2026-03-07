@@ -237,7 +237,7 @@ For questions or suggestions, please open an issue or contact:
 - [ ] Quiz/Test module with auto-grading
 - [ ] Discussion forums
 - [ ] Calendar integration
-- [ ] Email notifications
+- [×] Email notifications
 - [ ] Multi-language support
 - [ ] Advanced analytics and reports
 
