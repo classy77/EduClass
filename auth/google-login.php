@@ -3,8 +3,8 @@
 require_once dirname(__DIR__) . '/vendor/autoload.php'; 
 
 $client = new Google_Client();
-$client->setClientId('198025209999-ua3mc2q842r5bpk1456aebnbnr0lq7k0.apps.googleusercontent.com');
-$client->setClientSecret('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');
+$client->setClientId('    ');
+$client->setClientSecret('   ');
 $client->setRedirectUri('http://localhost/EduClass/auth/google-callback.php');
 $client->addScope("email");
 $client->addScope("profile");
